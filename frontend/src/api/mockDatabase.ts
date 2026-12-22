@@ -1,7 +1,7 @@
 // Self-Contained Built-in Database for Standalone Cloud & Vercel Deployments
 // Ensures CampusConnect runs 100% out of the box with zero external server dependencies!
 
-const DB_KEY = 'cc_standalone_db_v1';
+const DB_KEY = 'cc_standalone_db_v2';
 
 export interface StandaloneDatabase {
   users: any[];
@@ -164,6 +164,49 @@ const initialDatabase: StandaloneDatabase = {
       },
       department: { code: 'CSE', name: 'Computer Science & Engineering' },
     },
+    ...[
+      { n: 3, name: 'Aarav Patel', email: 'aarav.patel@college.com', roll: '2024CS003', dept: 'DEPT_CSE', code: 'CSE', dName: 'Computer Science & Engineering', sem: 5, cgpa: 8.74, addr: 'Hostel Block A, Room 112', gName: 'Vikram Patel', phone: '+91 98765 40003', gPhone: '+91 98765 50003' },
+      { n: 4, name: 'Diya Nair', email: 'diya.nair@college.com', roll: '2024CS004', dept: 'DEPT_CSE', code: 'CSE', dName: 'Computer Science & Engineering', sem: 5, cgpa: 9.32, addr: '14 MG Road, Indiranagar', gName: 'Ramesh Nair', phone: '+91 98765 40004', gPhone: '+91 98765 50004' },
+      { n: 5, name: 'Rohan Verma', email: 'rohan.verma@college.com', roll: '2024CS005', dept: 'DEPT_CSE', code: 'CSE', dName: 'Computer Science & Engineering', sem: 5, cgpa: 7.95, addr: 'Hostel Block B, Room 305', gName: 'Anil Verma', phone: '+91 98765 40005', gPhone: '+91 98765 50005' },
+      { n: 6, name: 'Ananya Iyer', email: 'ananya.iyer@college.com', roll: '2024CS006', dept: 'DEPT_CSE', code: 'CSE', dName: 'Computer Science & Engineering', sem: 3, cgpa: 9.48, addr: '88 Besant Avenue', gName: 'Subramanian Iyer', phone: '+91 98765 40006', gPhone: '+91 98765 50006' },
+      { n: 7, name: 'Karthik Reddy', email: 'karthik.reddy@college.com', roll: '2024CS007', dept: 'DEPT_CSE', code: 'CSE', dName: 'Computer Science & Engineering', sem: 5, cgpa: 8.40, addr: 'Hostel Block C, Room 108', gName: 'Prakash Reddy', phone: '+91 98765 40007', gPhone: '+91 98765 50007' },
+      { n: 8, name: 'Sneha Kulkarni', email: 'sneha.kulkarni@college.com', roll: '2024CS008', dept: 'DEPT_CSE', code: 'CSE', dName: 'Computer Science & Engineering', sem: 7, cgpa: 9.05, addr: '27 FC Road, Shivajinagar', gName: 'Milind Kulkarni', phone: '+91 98765 40008', gPhone: '+91 98765 50008' },
+      { n: 9, name: 'Vikram Singh', email: 'vikram.singh@college.com', roll: '2024EC001', dept: 'DEPT_ECE', code: 'ECE', dName: 'Electronics & Communication', sem: 5, cgpa: 8.12, addr: 'Hostel Block A, Room 210', gName: 'Rajendra Singh', phone: '+91 98765 40009', gPhone: '+91 98765 50009' },
+      { n: 10, name: 'Meera Krishnan', email: 'meera.krishnan@college.com', roll: '2024EC002', dept: 'DEPT_ECE', code: 'ECE', dName: 'Electronics & Communication', sem: 5, cgpa: 8.91, addr: '19 Anna Nagar West', gName: 'Gopal Krishnan', phone: '+91 98765 40010', gPhone: '+91 98765 50010' },
+      { n: 11, name: 'Aditya Joshi', email: 'aditya.joshi@college.com', roll: '2024EC003', dept: 'DEPT_ECE', code: 'ECE', dName: 'Electronics & Communication', sem: 3, cgpa: 7.80, addr: 'Hostel Block B, Room 118', gName: 'Sanjay Joshi', phone: '+91 98765 40011', gPhone: '+91 98765 50011' },
+      { n: 12, name: 'Neha Gupta', email: 'neha.gupta@college.com', roll: '2024EC004', dept: 'DEPT_ECE', code: 'ECE', dName: 'Electronics & Communication', sem: 5, cgpa: 9.02, addr: '56 Civil Lines', gName: 'Deepak Gupta', phone: '+91 98765 40012', gPhone: '+91 98765 50012' },
+      { n: 13, name: 'Siddharth Rao', email: 'siddharth.rao@college.com', roll: '2024EC005', dept: 'DEPT_ECE', code: 'ECE', dName: 'Electronics & Communication', sem: 7, cgpa: 8.55, addr: 'Hostel Block C, Room 220', gName: 'Venkatesh Rao', phone: '+91 98765 40013', gPhone: '+91 98765 50013' },
+      { n: 14, name: 'Pooja Deshmukh', email: 'pooja.deshmukh@college.com', roll: '2024EC006', dept: 'DEPT_ECE', code: 'ECE', dName: 'Electronics & Communication', sem: 3, cgpa: 8.67, addr: '31 Kothrud Lane', gName: 'Ashok Deshmukh', phone: '+91 98765 40014', gPhone: '+91 98765 50014' },
+      { n: 15, name: 'Arjun Menon', email: 'arjun.menon@college.com', roll: '2024ME001', dept: 'DEPT_MECH', code: 'MECH', dName: 'Mechanical Engineering', sem: 5, cgpa: 8.25, addr: 'Hostel Block A, Room 315', gName: 'Sreekumar Menon', phone: '+91 98765 40015', gPhone: '+91 98765 50015' },
+      { n: 16, name: 'Kavya Bhat', email: 'kavya.bhat@college.com', roll: '2024ME002', dept: 'DEPT_MECH', code: 'MECH', dName: 'Mechanical Engineering', sem: 5, cgpa: 8.95, addr: '12 Jayanagar 4th Block', gName: 'Narayana Bhat', phone: '+91 98765 40016', gPhone: '+91 98765 50016' },
+      { n: 17, name: 'Rahul Choudhary', email: 'rahul.choudhary@college.com', roll: '2024ME003', dept: 'DEPT_MECH', code: 'MECH', dName: 'Mechanical Engineering', sem: 3, cgpa: 7.65, addr: 'Hostel Block B, Room 402', gName: 'Mahesh Choudhary', phone: '+91 98765 40017', gPhone: '+91 98765 50017' },
+      { n: 18, name: 'Ishita Banerjee', email: 'ishita.banerjee@college.com', roll: '2024ME004', dept: 'DEPT_MECH', code: 'MECH', dName: 'Mechanical Engineering', sem: 7, cgpa: 9.10, addr: '74 Park Street', gName: 'Subrata Banerjee', phone: '+91 98765 40018', gPhone: '+91 98765 50018' },
+      { n: 19, name: 'Nikhil Malhotra', email: 'nikhil.malhotra@college.com', roll: '2024ME005', dept: 'DEPT_MECH', code: 'MECH', dName: 'Mechanical Engineering', sem: 5, cgpa: 8.08, addr: 'Hostel Block C, Room 115', gName: 'Rakesh Malhotra', phone: '+91 98765 40019', gPhone: '+91 98765 50019' },
+      { n: 20, name: 'Tanvi Saxena', email: 'tanvi.saxena@college.com', roll: '2024MB001', dept: 'DEPT_MBA', code: 'MBA', dName: 'Department of Management Studies', sem: 3, cgpa: 9.22, addr: '92 Gomti Nagar', gName: 'Alok Saxena', phone: '+91 98765 40020', gPhone: '+91 98765 50020' },
+      { n: 21, name: 'Varun Kapoor', email: 'varun.kapoor@college.com', roll: '2024MB002', dept: 'DEPT_MBA', code: 'MBA', dName: 'Department of Management Studies', sem: 3, cgpa: 8.60, addr: 'Hostel Block B, Room 219', gName: 'Sandeep Kapoor', phone: '+91 98765 40021', gPhone: '+91 98765 50021' },
+      { n: 22, name: 'Shreya Mukherjee', email: 'shreya.mukherjee@college.com', roll: '2024MB003', dept: 'DEPT_MBA', code: 'MBA', dName: 'Department of Management Studies', sem: 1, cgpa: 8.88, addr: '18 Salt Lake Sector V', gName: 'Amitava Mukherjee', phone: '+91 98765 40022', gPhone: '+91 98765 50022' },
+      { n: 23, name: 'Devansh Tiwari', email: 'devansh.tiwari@college.com', roll: '2024CS009', dept: 'DEPT_CSE', code: 'CSE', dName: 'Computer Science & Engineering', sem: 1, cgpa: 8.45, addr: 'Hostel Block A, Room 105', gName: 'Manoj Tiwari', phone: '+91 98765 40023', gPhone: '+91 98765 50023' },
+      { n: 24, name: 'Riya Chatterjee', email: 'riya.chatterjee@college.com', roll: '2024CS010', dept: 'DEPT_CSE', code: 'CSE', dName: 'Computer Science & Engineering', sem: 3, cgpa: 9.18, addr: '63 Ballygunge Place', gName: 'Sourav Chatterjee', phone: '+91 98765 40024', gPhone: '+91 98765 50024' },
+      { n: 25, name: 'Harshvardhan Jain', email: 'harsh.jain@college.com', roll: '2024CS011', dept: 'DEPT_CSE', code: 'CSE', dName: 'Computer Science & Engineering', sem: 5, cgpa: 8.79, addr: 'Hostel Block C, Room 304', gName: 'Pankaj Jain', phone: '+91 98765 40025', gPhone: '+91 98765 50025' },
+    ].map((s) => ({
+      id: `STU_${String(s.n).padStart(3, '0')}`,
+      userId: `USR_STU_${String(s.n).padStart(3, '0')}`,
+      rollNo: s.roll,
+      departmentId: s.dept,
+      semester: s.sem,
+      batch: s.code === 'MBA' ? '2024-2026' : '2024-2028',
+      cgpa: s.cgpa,
+      address: s.addr,
+      guardianName: s.gName,
+      guardianPhone: s.gPhone,
+      user: {
+        id: `USR_STU_${String(s.n).padStart(3, '0')}`,
+        name: s.name,
+        email: s.email,
+        phone: s.phone,
+      },
+      department: { code: s.code, name: s.dName },
+    })),
   ],
   faculty: [
     {

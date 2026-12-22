@@ -273,6 +273,58 @@ async function main() {
     },
   });
 
+  // Additional 23 Students (Total 25 Students)
+  const extraStudents = [
+    { name: 'Aarav Patel', email: 'aarav.patel@college.com', roll: '2024CS003', deptId: deptCSE.id, sem: 5, cgpa: 8.74, addr: 'Hostel Block A, Room 112', gName: 'Vikram Patel', phone: '+91 98765 40003', gPhone: '+91 98765 50003' },
+    { name: 'Diya Nair', email: 'diya.nair@college.com', roll: '2024CS004', deptId: deptCSE.id, sem: 5, cgpa: 9.32, addr: '14 MG Road, Indiranagar', gName: 'Ramesh Nair', phone: '+91 98765 40004', gPhone: '+91 98765 50004' },
+    { name: 'Rohan Verma', email: 'rohan.verma@college.com', roll: '2024CS005', deptId: deptCSE.id, sem: 5, cgpa: 7.95, addr: 'Hostel Block B, Room 305', gName: 'Anil Verma', phone: '+91 98765 40005', gPhone: '+91 98765 50005' },
+    { name: 'Ananya Iyer', email: 'ananya.iyer@college.com', roll: '2024CS006', deptId: deptCSE.id, sem: 3, cgpa: 9.48, addr: '88 Besant Avenue', gName: 'Subramanian Iyer', phone: '+91 98765 40006', gPhone: '+91 98765 50006' },
+    { name: 'Karthik Reddy', email: 'karthik.reddy@college.com', roll: '2024CS007', deptId: deptCSE.id, sem: 5, cgpa: 8.40, addr: 'Hostel Block C, Room 108', gName: 'Prakash Reddy', phone: '+91 98765 40007', gPhone: '+91 98765 50007' },
+    { name: 'Sneha Kulkarni', email: 'sneha.kulkarni@college.com', roll: '2024CS008', deptId: deptCSE.id, sem: 7, cgpa: 9.05, addr: '27 FC Road, Shivajinagar', gName: 'Milind Kulkarni', phone: '+91 98765 40008', gPhone: '+91 98765 50008' },
+    { name: 'Vikram Singh', email: 'vikram.singh@college.com', roll: '2024EC001', deptId: deptECE.id, sem: 5, cgpa: 8.12, addr: 'Hostel Block A, Room 210', gName: 'Rajendra Singh', phone: '+91 98765 40009', gPhone: '+91 98765 50009' },
+    { name: 'Meera Krishnan', email: 'meera.krishnan@college.com', roll: '2024EC002', deptId: deptECE.id, sem: 5, cgpa: 8.91, addr: '19 Anna Nagar West', gName: 'Gopal Krishnan', phone: '+91 98765 40010', gPhone: '+91 98765 50010' },
+    { name: 'Aditya Joshi', email: 'aditya.joshi@college.com', roll: '2024EC003', deptId: deptECE.id, sem: 3, cgpa: 7.80, addr: 'Hostel Block B, Room 118', gName: 'Sanjay Joshi', phone: '+91 98765 40011', gPhone: '+91 98765 50011' },
+    { name: 'Neha Gupta', email: 'neha.gupta@college.com', roll: '2024EC004', deptId: deptECE.id, sem: 5, cgpa: 9.02, addr: '56 Civil Lines', gName: 'Deepak Gupta', phone: '+91 98765 40012', gPhone: '+91 98765 50012' },
+    { name: 'Siddharth Rao', email: 'siddharth.rao@college.com', roll: '2024EC005', deptId: deptECE.id, sem: 7, cgpa: 8.55, addr: 'Hostel Block C, Room 220', gName: 'Venkatesh Rao', phone: '+91 98765 40013', gPhone: '+91 98765 50013' },
+    { name: 'Pooja Deshmukh', email: 'pooja.deshmukh@college.com', roll: '2024EC006', deptId: deptECE.id, sem: 3, cgpa: 8.67, addr: '31 Kothrud Lane', gName: 'Ashok Deshmukh', phone: '+91 98765 40014', gPhone: '+91 98765 50014' },
+    { name: 'Arjun Menon', email: 'arjun.menon@college.com', roll: '2024ME001', deptId: deptMECH.id, sem: 5, cgpa: 8.25, addr: 'Hostel Block A, Room 315', gName: 'Sreekumar Menon', phone: '+91 98765 40015', gPhone: '+91 98765 50015' },
+    { name: 'Kavya Bhat', email: 'kavya.bhat@college.com', roll: '2024ME002', deptId: deptMECH.id, sem: 5, cgpa: 8.95, addr: '12 Jayanagar 4th Block', gName: 'Narayana Bhat', phone: '+91 98765 40016', gPhone: '+91 98765 50016' },
+    { name: 'Rahul Choudhary', email: 'rahul.choudhary@college.com', roll: '2024ME003', deptId: deptMECH.id, sem: 3, cgpa: 7.65, addr: 'Hostel Block B, Room 402', gName: 'Mahesh Choudhary', phone: '+91 98765 40017', gPhone: '+91 98765 50017' },
+    { name: 'Ishita Banerjee', email: 'ishita.banerjee@college.com', roll: '2024ME004', deptId: deptMECH.id, sem: 7, cgpa: 9.10, addr: '74 Park Street', gName: 'Subrata Banerjee', phone: '+91 98765 40018', gPhone: '+91 98765 50018' },
+    { name: 'Nikhil Malhotra', email: 'nikhil.malhotra@college.com', roll: '2024ME005', deptId: deptMECH.id, sem: 5, cgpa: 8.08, addr: 'Hostel Block C, Room 115', gName: 'Rakesh Malhotra', phone: '+91 98765 40019', gPhone: '+91 98765 50019' },
+    { name: 'Tanvi Saxena', email: 'tanvi.saxena@college.com', roll: '2024MB001', deptId: deptMBA.id, sem: 3, cgpa: 9.22, addr: '92 Gomti Nagar', gName: 'Alok Saxena', phone: '+91 98765 40020', gPhone: '+91 98765 50020' },
+    { name: 'Varun Kapoor', email: 'varun.kapoor@college.com', roll: '2024MB002', deptId: deptMBA.id, sem: 3, cgpa: 8.60, addr: 'Hostel Block B, Room 219', gName: 'Sandeep Kapoor', phone: '+91 98765 40021', gPhone: '+91 98765 50021' },
+    { name: 'Shreya Mukherjee', email: 'shreya.mukherjee@college.com', roll: '2024MB003', deptId: deptMBA.id, sem: 1, cgpa: 8.88, addr: '18 Salt Lake Sector V', gName: 'Amitava Mukherjee', phone: '+91 98765 40022', gPhone: '+91 98765 50022' },
+    { name: 'Devansh Tiwari', email: 'devansh.tiwari@college.com', roll: '2024CS009', deptId: deptCSE.id, sem: 1, cgpa: 8.45, addr: 'Hostel Block A, Room 105', gName: 'Manoj Tiwari', phone: '+91 98765 40023', gPhone: '+91 98765 50023' },
+    { name: 'Riya Chatterjee', email: 'riya.chatterjee@college.com', roll: '2024CS010', deptId: deptCSE.id, sem: 3, cgpa: 9.18, addr: '63 Ballygunge Place', gName: 'Sourav Chatterjee', phone: '+91 98765 40024', gPhone: '+91 98765 50024' },
+    { name: 'Harshvardhan Jain', email: 'harsh.jain@college.com', roll: '2024CS011', deptId: deptCSE.id, sem: 5, cgpa: 8.79, addr: 'Hostel Block C, Room 304', gName: 'Pankaj Jain', phone: '+91 98765 40025', gPhone: '+91 98765 50025' },
+  ];
+
+  for (const s of extraStudents) {
+    const u = await prisma.user.create({
+      data: {
+        email: s.email,
+        passwordHash: studentPass,
+        role: 'STUDENT',
+        name: s.name,
+        phone: s.phone,
+      },
+    });
+    await prisma.student.create({
+      data: {
+        userId: u.id,
+        rollNo: s.roll,
+        departmentId: s.deptId,
+        semester: s.sem,
+        batch: s.roll.startsWith('2024MB') ? '2024-2026' : '2024-2028',
+        cgpa: s.cgpa,
+        address: s.addr,
+        guardianName: s.gName,
+        guardianPhone: s.gPhone,
+      },
+    });
+  }
+
   // 7. Enrollments
   const coursesList = [courseDS, courseDBMS, courseOS, courseCN];
   for (const c of coursesList) {
