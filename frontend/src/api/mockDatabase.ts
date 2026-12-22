@@ -397,6 +397,13 @@ function saveDb(db: StandaloneDatabase) {
   } catch {}
 }
 
+const DEMO_PASSWORDS: Record<string, string> = {
+  'admin@college.com': 'Admin@123',
+  'faculty@college.com': 'Faculty@123',
+  'student@college.com': 'Student@123',
+  'staff@college.com': 'Staff@123',
+};
+
 export const mockDb = {
   get: getDb,
   save: saveDb,
@@ -407,7 +414,12 @@ export const mockDb = {
     const cleanEmail = email.toLowerCase().trim();
     const user = db.users.find((u) => u.email.toLowerCase() === cleanEmail);
     if (!user) {
-      throw new Error('Invalid credentials: user not found in database');
+      throw new Error('Invalid credentials: user not found');
+    }
+
+    const expectedPassword = user.password || DEMO_PASSWORDS[cleanEmail];
+    if (expectedPassword && pass !== expectedPassword) {
+      throw new Error('Incorrect password. Please try again or reset your password via email.');
     }
 
     const studentProfile = db.students.find((s) => s.userId === user.id) || null;
@@ -420,7 +432,7 @@ export const mockDb = {
       user: { name: user.name, role: user.role },
       action: 'LOGIN',
       entity: 'USER',
-      details: `User ${user.email} signed in via standalone database`,
+      details: `User ${user.email} signed in`,
       ipAddress: 'Browser Client',
       createdAt: new Date().toISOString(),
     });
@@ -434,6 +446,73 @@ export const mockDb = {
         name: user.name,
         role: user.role,
         phone: user.phone,
+        avatar: user.avatar,
+        studentProfile,
+        facultyProfile,
+      },
+    };
+  },
+
+  loginWithOAuth: async (profile: { email: string; name?: string | null; avatar?: string | null }) => {
+    const db = getDb();
+    const cleanEmail = profile.email.toLowerCase().trim();
+    let user = db.users.find((u) => u.email.toLowerCase() === cleanEmail);
+
+    if (!user) {
+      const newUserId = `USR_${Date.now()}`;
+      user = {
+        id: newUserId,
+        email: cleanEmail,
+        name: profile.name || cleanEmail.split('@')[0],
+        role: 'STUDENT',
+        phone: '',
+        avatar: profile.avatar || null,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      db.users.push(user);
+
+      const studentProfile = {
+        id: `STU_${Date.now()}`,
+        userId: newUserId,
+        rollNo: `2024CS${Math.floor(100 + Math.random() * 900)}`,
+        departmentId: 'DEPT_CSE',
+        semester: 1,
+        batch: '2024-2028',
+        cgpa: 8.5,
+        user,
+        department: db.departments[0],
+      };
+      db.students.push(studentProfile);
+    } else if (profile.avatar && !user.avatar) {
+      user.avatar = profile.avatar;
+    }
+
+    const studentProfile = db.students.find((s) => s.userId === user.id) || null;
+    const facultyProfile = db.faculty.find((f) => f.userId === user.id) || null;
+
+    db.auditLogs.unshift({
+      id: `LOG_${Date.now()}`,
+      userId: user.id,
+      user: { name: user.name, role: user.role },
+      action: 'LOGIN',
+      entity: 'USER',
+      details: `User ${user.email} signed in via Firebase`,
+      ipAddress: 'Firebase Auth',
+      createdAt: new Date().toISOString(),
+    });
+    saveDb(db);
+
+    return {
+      token: `mock_jwt_${user.id}_${Date.now()}`,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        phone: user.phone,
+        avatar: user.avatar,
         studentProfile,
         facultyProfile,
       },
@@ -477,6 +556,7 @@ export const mockDb = {
       name: payload.name,
       role: payload.role || 'STUDENT',
       phone: payload.phone || '',
+      password: payload.password,
       isActive: true,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),

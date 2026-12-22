@@ -43,8 +43,8 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
       headers,
     });
 
-    // If 404 returned on Vercel, automatically switch to standalone mode
-    if (response.status === 404 && (window.location.hostname.includes('vercel.app') || window.location.hostname.includes('netlify'))) {
+    // If 404 returned on Netlify or cloud static host, automatically switch to standalone mode
+    if (response.status === 404 && (window.location.hostname.includes('netlify') || window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')) {
       isStandaloneMode = true;
       return handleMockRequest<T>(endpoint, options);
     }

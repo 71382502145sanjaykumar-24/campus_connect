@@ -18,7 +18,7 @@ import {
 import { Button } from '../components/common/Button';
 
 export const LoginPage: React.FC = () => {
-  const { login, register } = useAuth();
+  const { login, loginWithGoogle, register, sendPasswordReset } = useAuth();
 
   // Login form state
   const [email, setEmail] = useState(() => localStorage.getItem('cc_saved_email') || 'admin@college.com');
@@ -26,8 +26,10 @@ export const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
+  const [resetPromptEmail, setResetPromptEmail] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   // Backend connection status check - default to online immediately for zero wait
   const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'standalone'>('online');
@@ -53,9 +55,6 @@ export const LoginPage: React.FC = () => {
 
   // Forgot Password state
   const [forgotEmail, setForgotEmail] = useState('');
-  const [forgotIdentification, setForgotIdentification] = useState('');
-  const [forgotNewPassword, setForgotNewPassword] = useState('');
-  const [forgotConfirmPassword, setForgotConfirmPassword] = useState('');
   const [forgotLoading, setForgotLoading] = useState(false);
   const [forgotError, setForgotError] = useState('');
   const [forgotSuccess, setForgotSuccess] = useState('');
@@ -71,8 +70,12 @@ export const LoginPage: React.FC = () => {
   }, []);
 
   const checkHealth = async () => {
-    // If on Vercel or cloud static host without local backend, use standalone database immediately
-    if (typeof window !== 'undefined' && (window.location.hostname.includes('vercel.app') || window.location.hostname.includes('netlify'))) {
+    // If on Netlify or cloud static host without local backend, use standalone database immediately
+    if (
+      typeof window !== 'undefined' &&
+      (window.location.hostname.includes('netlify') ||
+        (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'))
+    ) {
       setBackendStatus('standalone');
       return;
     }
@@ -111,6 +114,7 @@ export const LoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setResetPromptEmail('');
     setSuccessMsg('');
     setIsLoading(true);
 
@@ -121,7 +125,44 @@ export const LoginPage: React.FC = () => {
         setError('Cannot connect to backend server. Please make sure the backend is running on http://localhost:5000.');
       } else {
         setError(err.message || 'Login failed. Please check your credentials.');
+        if (email.trim()) {
+          setResetPromptEmail(email.trim());
+        }
       }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError('');
+    setResetPromptEmail('');
+    setSuccessMsg('');
+    setGoogleLoading(true);
+    try {
+      await loginWithGoogle();
+    } catch (err: any) {
+      if (err?.code === 'auth/popup-closed-by-user') {
+        setError('Google sign-in was cancelled.');
+      } else if (err?.code === 'auth/unauthorized-domain') {
+        setError('This domain is not authorized in Firebase Auth. Add it under Firebase Console → Authentication → Settings → Authorized domains.');
+      } else {
+        setError(err.message || 'Google sign-in failed. Please try again.');
+      }
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  const handleSendResetVerification = async (targetEmail: string) => {
+    setError('');
+    setIsLoading(true);
+    try {
+      await sendPasswordReset(targetEmail);
+      setResetPromptEmail('');
+      setSuccessMsg(`Verification & password reset link sent to ${targetEmail}. Please check your inbox (and spam folder) to complete the reset.`);
+    } catch (err: any) {
+      setError(err.message || 'Could not send password reset verification email.');
     } finally {
       setIsLoading(false);
     }
@@ -165,33 +206,27 @@ export const LoginPage: React.FC = () => {
     setForgotError('');
     setForgotSuccess('');
 
-    if (forgotNewPassword !== forgotConfirmPassword) {
-      setForgotError('Passwords do not match');
-      return;
-    }
-
-    if (forgotNewPassword.length < 6) {
-      setForgotError('Password must be at least 6 characters');
+    if (!forgotEmail.trim()) {
+      setForgotError('Please enter your registered email address.');
       return;
     }
 
     setForgotLoading(true);
     try {
-      const res = await api.auth.resetPassword({
-        email: forgotEmail,
-        identification: forgotIdentification,
-        newPassword: forgotNewPassword,
-      });
-      setForgotSuccess(res.message || 'Password reset successfully!');
+      await sendPasswordReset(forgotEmail);
+      setForgotSuccess(`Password reset verification email sent to ${forgotEmail}. Click the link in your inbox to reset your password.`);
       setEmail(forgotEmail);
-      setPassword(forgotNewPassword);
       setTimeout(() => {
         setShowForgotModal(false);
         setForgotSuccess('');
-        setSuccessMsg('Password reset successfully! You can now click Sign In.');
-      }, 1500);
+        setSuccessMsg(`Verification email sent to ${forgotEmail}. Check your inbox to reset your password.`);
+      }, 2200);
     } catch (err: any) {
-      setForgotError(err.message || 'Password reset failed.');
+      if (err?.code === 'auth/user-not-found') {
+        setForgotError('No Firebase account found with this email address.');
+      } else {
+        setForgotError(err.message || 'Failed to send password reset email.');
+      }
     } finally {
       setForgotLoading(false);
     }
@@ -296,9 +331,21 @@ export const LoginPage: React.FC = () => {
           {/* Form */}
           <form className="space-y-4" onSubmit={handleSubmit}>
             {error && (
-              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                <span>{error}</span>
+              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold space-y-2">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+                {resetPromptEmail && (
+                  <button
+                    type="button"
+                    onClick={() => handleSendResetVerification(resetPromptEmail)}
+                    className="w-full py-2 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] flex items-center justify-center gap-1.5 transition shadow-sm"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    Send Password Reset Verification to {resetPromptEmail}
+                  </button>
+                )}
               </div>
             )}
 
@@ -384,6 +431,43 @@ export const LoginPage: React.FC = () => {
             >
               Sign In to CampusConnect
             </Button>
+
+            {/* Divider */}
+            <div className="relative flex py-1 items-center">
+              <div className="flex-grow border-t border-slate-200" />
+              <span className="flex-shrink mx-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Or continue with
+              </span>
+              <div className="flex-grow border-t border-slate-200" />
+            </div>
+
+            {/* Continue with Google Button with Original Google Multi-Color SVG Logo */}
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={googleLoading || isLoading}
+              className="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 font-bold text-sm shadow-sm flex items-center justify-center gap-3 transition disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+                />
+              </svg>
+              <span>{googleLoading ? 'Signing in with Google...' : 'Continue with Google'}</span>
+            </button>
           </form>
 
           {/* Registration Trigger */}
@@ -649,7 +733,7 @@ export const LoginPage: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-lg font-black text-slate-900">Reset Account Password</h3>
-                <p className="text-xs text-slate-500">Verify your college credentials to update your password</p>
+                <p className="text-xs text-slate-500">We will send a Firebase verification link to your email to reset your password</p>
               </div>
             </div>
 
@@ -667,52 +751,13 @@ export const LoginPage: React.FC = () => {
 
             <form onSubmit={handleForgotSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">Registered College Email</label>
+                <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">Registered Email Address</label>
                 <input
                   type="email"
                   required
                   value={forgotEmail}
-
                   onChange={(e) => setForgotEmail(e.target.value)}
                   placeholder="e.g. student@college.com"
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50"
-                />
-
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
-                  Identity Verification (Roll No / Employee ID)
-                </label>
-                <input
-                  type="text"
-                  value={forgotIdentification}
-                  onChange={(e) => setForgotIdentification(e.target.value)}
-                  placeholder="e.g. 2024CS001 or FAC-001 (optional for admin)"
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">New Password</label>
-                <input
-                  type="password"
-                  required
-                  value={forgotNewPassword}
-                  onChange={(e) => setForgotNewPassword(e.target.value)}
-                  placeholder="At least 6 characters"
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">Confirm New Password</label>
-                <input
-                  type="password"
-                  required
-                  value={forgotConfirmPassword}
-                  onChange={(e) => setForgotConfirmPassword(e.target.value)}
-                  placeholder="Repeat new password"
                   className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50"
                 />
               </div>
@@ -724,7 +769,7 @@ export const LoginPage: React.FC = () => {
                   className="w-full py-2.5 font-bold"
                   isLoading={forgotLoading}
                 >
-                  Verify Identity & Update Password
+                  Send Password Reset Verification Email
                 </Button>
               </div>
             </form>
